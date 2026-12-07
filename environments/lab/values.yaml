@@ -1,0 +1,46 @@
+# values.yaml - conceptual structure
+executor: CeleryExecutor
+
+# Pin the image version supported by the selected chart.
+defaultAirflowTag: "<APPROVED_AIRFLOW_IMAGE_TAG>"
+
+# External PostgreSQL and RabbitMQ are used.
+# Configure credentials through chart-supported Kubernetes Secret references.
+data:
+  metadataSecretName: "<METADATA_SECRET_NAME>"
+  brokerUrlSecretName: "<BROKER_SECRET_NAME>"
+
+# Disable chart-managed dependencies when external services are used.
+postgresql:
+  enabled: false
+
+redis:
+  enabled: false
+
+# DAGs are delivered by Git-Sync; verify exact keys for the selected chart.
+#dags:
+#  persistence:
+#    enabled: false
+#  gitSync:
+#    enabled: true
+#    repo: "ssh://git@example.com/platform/airflow-dags.git"
+#    branch: "main"
+#    subPath: "dags"
+
+# Configure worker replicas/resources according to workload sizing.
+workers:
+  replicas: 2
+
+# Keep worker concurrency consistent with the KEDA calculation.
+config:
+  celery:
+    worker_concurrency: "4"
+
+createUserJob:
+  useHelmHooks: false
+  applyCustomEnv: false
+migrateDatabaseJob:
+  useHelmHooks: false
+  applyCustomEnv: false
+  jobAnnotations:
+    "argocd.argoproj.io/hook": Sync
