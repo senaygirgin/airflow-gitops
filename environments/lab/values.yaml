@@ -44,3 +44,5 @@ migrateDatabaseJob:
   applyCustomEnv: false
   jobAnnotations:
     "argocd.argoproj.io/hook": Sync
+
+useStandardNaming: true
