@@ -3460,7 +3460,10 @@ statsd:
 
   # Detailed default security context for StatsD Deployments for container and pod level
   securityContexts:
-    pod: {}
+    pod: 
+      runAsNonRoot: true
+      seccompProfile:
+        type: RuntimeDefault
     container: {}
 
   # Container level lifecycle hooks
@@ -3761,7 +3764,10 @@ pgbouncer:
 
   # Detailed default security context for PgBouncer for container level
   securityContexts:
-    pod: {}
+    pod: 
+      runAsNonRoot: true
+      seccompProfile:
+        type: RuntimeDefault
     container: {}
 
   # Container level lifecycle hooks
@@ -4437,7 +4443,10 @@ dags:
     #  runAsGroup: 0
 
     securityContexts:
-      container: {}
+      container: 
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: ["ALL"]
 
     # Container level lifecycle hooks
     containerLifecycleHooks: {}
