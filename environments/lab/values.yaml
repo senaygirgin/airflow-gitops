@@ -40,18 +40,21 @@ useStandardNaming: true
 revisionHistoryLimit: ~
 
 # User and group of Airflow user
-uid: 50000
-gid: 0
+#uid: 50000
+#gid: 0
 
 # Default security context for Airflow (deprecated, use `securityContexts` instead)
-securityContext: {}
+#securityContext: {}
 #  runAsUser: 50000
 #  fsGroup: 0
 #  runAsGroup: 0
 
 # Detailed default security context for Airflow Deployments
 securityContexts:
-  pod: {}
+  pod:
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
   containers: {}
 
 # Global container lifecycle hooks for Airflow containers
