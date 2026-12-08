@@ -48,3 +48,14 @@ migrateDatabaseJob:
     "argocd.argoproj.io/hook": Sync
 
 useStandardNaming: true
+
+# OpenShift restricted SCC compatibility
+securityContexts:
+  disableDefaults: true
+  pod:
+    hostUsers: false
+  containers:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
