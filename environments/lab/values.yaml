@@ -8,7 +8,7 @@ defaultAirflowTag: "<APPROVED_AIRFLOW_IMAGE_TAG>"
 # Configure credentials through chart-supported Kubernetes Secret references.
 data:
   metadataSecretName: "airflow-metadata-secret"
-  brokerUrlSecretName: "<BROKER_SECRET_NAME>"
+  brokerUrlSecretName: "airflow-broker-secret"
 
 # Disable chart-managed dependencies when external services are used.
 postgresql:
