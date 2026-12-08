@@ -1,5 +1,7 @@
 # values.yaml - conceptual structure
 executor: CeleryExecutor
+# should be disable if new pod is created for tasks.
+allowPodLaunching: false
 
 # Pin the image version supported by the selected chart.
 defaultAirflowTag: "<APPROVED_AIRFLOW_IMAGE_TAG>"
