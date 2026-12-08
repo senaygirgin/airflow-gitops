@@ -7,7 +7,7 @@ defaultAirflowTag: "<APPROVED_AIRFLOW_IMAGE_TAG>"
 # External PostgreSQL and RabbitMQ are used.
 # Configure credentials through chart-supported Kubernetes Secret references.
 data:
-  metadataSecretName: "<METADATA_SECRET_NAME>"
+  metadataSecretName: "airflow-metadata-secret"
   brokerUrlSecretName: "<BROKER_SECRET_NAME>"
 
 # Disable chart-managed dependencies when external services are used.
