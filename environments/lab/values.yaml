@@ -44,7 +44,7 @@ revisionHistoryLimit: ~
 #gid: 0
 
 # Default security context for Airflow (deprecated, use `securityContexts` instead)
-#securityContext: {}
+#securityContext:
 #  runAsUser: 50000
 #  fsGroup: 0
 #  runAsGroup: 0
@@ -75,7 +75,7 @@ defaultAirflowDigest: ~
 
 # Airflow version (Used to make some decisions based on Airflow Version being deployed)
 # Version 3.1.0 and above is supported.
-airflowVersion: "3.2.2"
+airflowVersion: "3.4.0"
 
 images:
   airflow:
@@ -3460,7 +3460,7 @@ statsd:
 
   # Detailed default security context for StatsD Deployments for container and pod level
   securityContexts:
-    pod: 
+    pod:
       runAsNonRoot: true
       seccompProfile:
         type: RuntimeDefault
@@ -3764,10 +3764,7 @@ pgbouncer:
 
   # Detailed default security context for PgBouncer for container level
   securityContexts:
-    pod: 
-      runAsNonRoot: true
-      seccompProfile:
-        type: RuntimeDefault
+    pod: {}
     container: {}
 
   # Container level lifecycle hooks
@@ -4443,10 +4440,7 @@ dags:
     #  runAsGroup: 0
 
     securityContexts:
-      container: 
-        allowPrivilegeEscalation: false
-        capabilities:
-          drop: ["ALL"]
+      container: {}
 
     # Container level lifecycle hooks
     containerLifecycleHooks: {}
