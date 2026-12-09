@@ -51,10 +51,10 @@ revisionHistoryLimit: ~
 
 # Detailed default security context for Airflow Deployments
 securityContexts:
-  pod:
-    runAsNonRoot: true
-    seccompProfile:
-      type: RuntimeDefault
+  pod: {}
+#    runAsNonRoot: true
+#    seccompProfile:
+#      type: RuntimeDefault
   containers: {}
 
 # Global container lifecycle hooks for Airflow containers
