@@ -3093,7 +3093,10 @@ dagProcessor:
 
   # Detailed default security context for dagProcessor for container and pod level
   securityContexts:
-    pod: {}
+    pod:
+      runAsNonRoot: true
+      seccompProfile:
+        type: RuntimeDefault
     container: {}
 
   # Container level lifecycle hooks
