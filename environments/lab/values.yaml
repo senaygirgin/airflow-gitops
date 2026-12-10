@@ -4443,7 +4443,10 @@ dags:
     #  runAsGroup: 0
 
     securityContexts:
-      container: {}
+      container:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
 
     # Container level lifecycle hooks
     containerLifecycleHooks: {}
