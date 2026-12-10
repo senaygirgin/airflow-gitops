@@ -208,8 +208,10 @@ For a private HTTPS Git repository:
 
 ```bash
 oc create secret generic airflow-dags-git-secret \
-  --from-literal=username='<GIT_USERNAME>' \
-  --from-literal=password='<GIT_ACCESS_TOKEN>' \
+  --from-literal=GIT_SYNC_USERNAME='<GIT_USERNAME>' \
+  --from-literal=GITSYNC_USERNAME='<GIT_USERNAME>' \
+  --from-literal=GIT_SYNC_PASSWORD='<GIT_ACCESS_TOKEN>' \
+  --from-literal=GITSYNC_PASSWORD='<GIT_ACCESS_TOKEN>' \
   -n airflow
 ```
 

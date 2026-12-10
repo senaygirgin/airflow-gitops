@@ -4434,7 +4434,7 @@ dags:
     #       name: 'proxy-config'
 
     containerName: git-sync
-    uid: 65533
+    #uid: 65533
 
     # When not set, the values defined in the global `securityContext` will be used
     # (deprecated, use `dags.gitSync.securityContexts` instead)
