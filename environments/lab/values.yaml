@@ -4445,8 +4445,6 @@ dags:
     securityContexts:
       container:
         runAsNonRoot: true
-        seccompProfile:
-          type: RuntimeDefault
 
     # Container level lifecycle hooks
     containerLifecycleHooks: {}
