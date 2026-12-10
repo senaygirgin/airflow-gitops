@@ -4380,7 +4380,7 @@ dags:
 
     # If your repo needs a username/password, you can load them to a k8s secret
     #
-    # credentialsSecret: git-credentials
+    credentialsSecret: airflow-dags-git-secret
     #
     # Secret example:
     #  apiVersion: v1
