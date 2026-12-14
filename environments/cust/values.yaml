@@ -105,7 +105,7 @@ images:
     pullPolicy: IfNotPresent
   statsd:
     repository: <registry.internal.example.com/airflow/statsd-exporter>
-    tag: v0.30.0
+    tag: v0.31.0
     pullPolicy: IfNotPresent
   redis:
     repository: redis
@@ -4356,18 +4356,18 @@ dags:
     subPath: ~
 
   gitSync:
-    enabled: false
+    enabled: true
 
     # Git repo clone url
     repo: <https://github.com/apache/airflow.git>
     # SSH example: git@github.com:apache/airflow.git
     # HTTPS example: https://github.com/apache/airflow.git
 
-    branch: v2-2-stable
+    branch: <v2-2-stable>
     rev: HEAD
 
     # The git revision (branch, tag, or hash) to check out, v4 only
-    ref: v2-2-stable
+    ref: <v2-2-stable>
 
     depth: 1
 
@@ -4380,7 +4380,7 @@ dags:
 
     # If your repo needs a username/password, you can load them to a k8s secret
     #
-    # credentialsSecret: git-credentials
+    credentialsSecret: git-credentials
     #
     # Secret example:
     #  apiVersion: v1
@@ -4434,7 +4434,7 @@ dags:
     #       name: 'proxy-config'
 
     containerName: git-sync
-    uid: 65533
+    #uid: 65533
 
     # When not set, the values defined in the global `securityContext` will be used
     # (deprecated, use `dags.gitSync.securityContexts` instead)
@@ -4443,7 +4443,8 @@ dags:
     #  runAsGroup: 0
 
     securityContexts:
-      container: {}
+      container:
+        runAsNonRoot: true
 
     # Container level lifecycle hooks
     containerLifecycleHooks: {}

@@ -66,8 +66,8 @@ Main images:
 | PGBounder | apache/airflow:airflow-pgbouncer-2026.04.17-1.23.1 |
 | PGBounder Exporter | apache/airflow:airflow-pgbouncer-exporter-2026.04.17-0.18.0 |
 | Git-Sync | registry.k8s.io/git-sync/git-sync:v4.4.2 |
-| StatsD Exporter | quay.io/prometheus/statsd-exporter:v0.30.0 |
-| OTel Commector | otel/opentelemetry-collector-contrib:0.70.0 |
+| StatsD Exporter | quay.io/prometheus/statsd-exporter:v0.31.0 |
+| OTel Connector | otel/opentelemetry-collector-contrib:0.70.0 |
 
 Additional images may be required if optional components enabled.
 
@@ -232,9 +232,7 @@ airflow-gitops/
 │   └── application.yaml
 │
 ├── environments/
-│   ├── dev/
-│   │   └── values.yaml
-│   ├── uat/
+│   ├── nonprod/
 │   │   └── values.yaml
 │   └── prod/
 │       └── values.yaml
