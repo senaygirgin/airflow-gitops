@@ -114,11 +114,11 @@ images:
     tag: 7.2-bookworm
     pullPolicy: IfNotPresent
   pgbouncer:
-    repository: apache/airflow
+    repository: <registry.internal.example.com/airflow/apache-airflow>
     tag: airflow-pgbouncer-2026.04.17-1.23.1
     pullPolicy: IfNotPresent
   pgbouncerExporter:
-    repository: apache/airflow
+    repository: <registry.internal.example.com/airflow/apache-airflow>
     tag: airflow-pgbouncer-exporter-2026.04.17-0.18.0
     pullPolicy: IfNotPresent
   gitSync:
@@ -379,7 +379,7 @@ rbac:
 # For Airflow <3.0, LocalKubernetesExecutor and CeleryKubernetesExecutor are supported.
 # Specify executors in a prioritized list to leverage multiple execution environments as needed:
 # https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/executor/index.html#using-multiple-executors-concurrently
-executor: "CeleryExecutor"
+executor: "KubernetesExecutor
 
 # If this is true and using LocalExecutor/KubernetesExecutor/CeleryKubernetesExecutor, the scheduler's
 # Service Account will have access to communicate with the api-server and launch pods/jobs.
@@ -417,7 +417,7 @@ enableBuiltInSecretEnvVars:
   AIRFLOW__API_AUTH__JWT_SECRET: true
   AIRFLOW__WEBSERVER__SECRET_KEY: true
   AIRFLOW__CELERY__RESULT_BACKEND: true
-  AIRFLOW__CELERY__BROKER_URL: true
+  AIRFLOW__CELERY__BROKER_URL: false
   AIRFLOW__ELASTICSEARCH__HOST: true
   AIRFLOW__OPENSEARCH__HOST: true
 
@@ -515,7 +515,7 @@ data:
   #   postgresql+psycopg2://user:password@host/db
   resultBackendSecretName: ~
 
-  brokerUrlSecretName: "airflow-broker-secret"
+  brokerUrlSecretName: ~
 
   # If `metadataSecretName` is not specified, pass connection values below
   metadataConnection:
@@ -1680,13 +1680,13 @@ workers:
     serviceAccount:
       # ref: https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/
       # If not specified, the `workers.serviceAccount.automountServiceAccountToken` value will be taken
-      automountServiceAccountToken: ~
+      automountServiceAccountToken: true
 
       # Specifies whether a Service Account should be created.
       # If not specified, the Service Account will be generated and used from
       # 'templates/workers/worker-serviceaccount.yaml' file if `workers.serviceAccount.create`
       # will be 'true'
-      create: ~
+      create: true
 
       # The name of the Service Account to use.
       # If not set and `create` is 'true', a name is generated using the release name
@@ -4380,7 +4380,7 @@ dags:
 
     # If your repo needs a username/password, you can load them to a k8s secret
     #
-    credentialsSecret: git-credentials
+    credentialsSecret: <it-credentials>
     #
     # Secret example:
     #  apiVersion: v1

@@ -417,7 +417,7 @@ enableBuiltInSecretEnvVars:
   AIRFLOW__API__SECRET_KEY: true
   AIRFLOW__API_AUTH__JWT_SECRET: true
   AIRFLOW__WEBSERVER__SECRET_KEY: true
-  AIRFLOW__CELERY__RESULT_BACKEND: false
+  AIRFLOW__CELERY__RESULT_BACKEND: true
   AIRFLOW__CELERY__BROKER_URL: false
   AIRFLOW__ELASTICSEARCH__HOST: true
   AIRFLOW__OPENSEARCH__HOST: true
@@ -4263,6 +4263,10 @@ config:
   webserver:
     # For Airflow 2.X
     enable_proxy_fix: 'True'
+  celery:
+    flower_url_prefix: '{{ ternary "" .Values.ingress.flower.path (eq .Values.ingress.flower.path "/") }}'
+    worker_concurrency: 16
+    sync_parallelism: '{{ include "cpu_count" (((.Values.scheduler).resources).limits).cpu }}'
   scheduler:
     standalone_dag_processor: '{{ ternary "True" "False" (or (semverCompare ">=3.0.0" .Values.airflowVersion) (.Values.dagProcessor.enabled | default false)) }}'
   dag_processor:
