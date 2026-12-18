@@ -379,7 +379,8 @@ rbac:
 # For Airflow <3.0, LocalKubernetesExecutor and CeleryKubernetesExecutor are supported.
 # Specify executors in a prioritized list to leverage multiple execution environments as needed:
 # https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/executor/index.html#using-multiple-executors-concurrently
-executor: "CeleryExecutor"
+# Each task runs in its own Kubernetes pod; Celery workers and RabbitMQ are not used.
+executor: "KubernetesExecutor"
 
 # If this is true and using LocalExecutor/KubernetesExecutor/CeleryKubernetesExecutor, the scheduler's
 # Service Account will have access to communicate with the api-server and launch pods/jobs.
@@ -416,8 +417,8 @@ enableBuiltInSecretEnvVars:
   AIRFLOW__API__SECRET_KEY: true
   AIRFLOW__API_AUTH__JWT_SECRET: true
   AIRFLOW__WEBSERVER__SECRET_KEY: true
-  AIRFLOW__CELERY__RESULT_BACKEND: true
-  AIRFLOW__CELERY__BROKER_URL: true
+  AIRFLOW__CELERY__RESULT_BACKEND: false
+  AIRFLOW__CELERY__BROKER_URL: false
   AIRFLOW__ELASTICSEARCH__HOST: true
   AIRFLOW__OPENSEARCH__HOST: true
 
@@ -515,7 +516,7 @@ data:
   #   postgresql+psycopg2://user:password@host/db
   resultBackendSecretName: ~
 
-  brokerUrlSecretName: "airflow-broker-secret"
+  brokerUrlSecretName: ~
 
   # If `metadataSecretName` is not specified, pass connection values below
   metadataConnection:
@@ -1678,15 +1679,10 @@ workers:
     # When this section is specified, the Service Account is created from
     # 'templates/workers/worker-kubernetes-serviceaccount.yaml' file
     serviceAccount:
-      # ref: https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/
-      # If not specified, the `workers.serviceAccount.automountServiceAccountToken` value will be taken
-      automountServiceAccountToken: ~
-
-      # Specifies whether a Service Account should be created.
-      # If not specified, the Service Account will be generated and used from
-      # 'templates/workers/worker-serviceaccount.yaml' file if `workers.serviceAccount.create`
-      # will be 'true'
-      create: ~
+      # Service Account used by KubernetesExecutor task pods.
+      # The scheduler Service Account is the identity that creates/deletes task pods.
+      automountServiceAccountToken: true
+      create: true
 
       # The name of the Service Account to use.
       # If not set and `create` is 'true', a name is generated using the release name
@@ -4267,10 +4263,6 @@ config:
   webserver:
     # For Airflow 2.X
     enable_proxy_fix: 'True'
-  celery:
-    flower_url_prefix: '{{ ternary "" .Values.ingress.flower.path (eq .Values.ingress.flower.path "/") }}'
-    worker_concurrency: 16
-    sync_parallelism: '{{ include "cpu_count" (((.Values.scheduler).resources).limits).cpu }}'
   scheduler:
     standalone_dag_processor: '{{ ternary "True" "False" (or (semverCompare ">=3.0.0" .Values.airflowVersion) (.Values.dagProcessor.enabled | default false)) }}'
   dag_processor:
