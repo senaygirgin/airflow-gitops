@@ -192,14 +192,13 @@ oc create secret generic airflow-metadata-secret \
   -n airflow
 ```
 
-### 6.4. Create RabbitMQ Secret
+### 6.4. Create LDAP Secret
 
 ```bash
-export RABBITMQ_CONN='amqp://airflow:<URL_ENCODED_PASSWORD>@10.0.0.140:5672/airflow'
-
-oc create secret generic airflow-broker-secret \
-  --from-literal=connection="${RABBITMQ_CONN}" \
-  -n airflow
+oc create secret generic airflow-ldap-secret \
+  -n airflow \
+  --from-literal=bind-user='cn=ldap-bind-user,dc=lab,dc=local' \
+  --from-literal=bind-password='eD9NNtKC2ImrJPw9gitNHA=='
 ```
 
 ### 6.5. Create Git Repository Credentials Secret
