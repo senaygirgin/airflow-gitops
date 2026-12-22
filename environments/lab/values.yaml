@@ -2458,7 +2458,45 @@ apiServer:
   # webserver_config.py.
   # Airflow 3 UI authentication configuration (FAB Auth Manager).
   # LDAP endpoint and search base below are examples; replace them for your directory.
-  apiServerConfig: ~
+apiServerConfig: |
+    import os
+
+    from flask_appbuilder.const import AUTH_LDAP
+
+    # Enable LDAP authentication for the Airflow UI.
+    AUTH_TYPE = AUTH_LDAP
+    AUTH_LDAP_SERVER = "ldap://cp-node1.lab.local:1389"
+    AUTH_LDAP_USE_TLS = False  # Set True only for ldap:// with StartTLS.
+    AUTH_LDAP_ALLOW_SELF_SIGNED = False
+    AUTH_LDAP_TLS_DEMAND = True
+
+    # LDAP user lookup. For Microsoft Active Directory, use sAMAccountName;
+    # for OpenLDAP, uid is commonly used.
+    AUTH_LDAP_SEARCH = "ou=users,dc=lab,dc=local"
+    AUTH_LDAP_SEARCH_FILTER = ""
+    AUTH_LDAP_UID_FIELD = "uid"
+    AUTH_LDAP_FIRSTNAME_FIELD = "givenName"
+    AUTH_LDAP_LASTNAME_FIELD = "sn"
+    AUTH_LDAP_EMAIL_FIELD = "mail"
+    AUTH_LDAP_GROUP_FIELD = "memberOf"
+
+    PERMANENT_SESSION_LIFETIME = 86400
+
+    # Read the service account credentials from the Kubernetes Secret env vars.
+    AUTH_LDAP_BIND_USER = os.environ["AIRFLOW_LDAP_BIND_USER"]
+    AUTH_LDAP_BIND_PASSWORD = os.environ["AIRFLOW_LDAP_BIND_PASSWORD"]
+
+    # Automatically create the FAB user on first successful LDAP login.
+    # Viewer is the least-privileged standard Airflow UI role.
+    AUTH_USER_REGISTRATION = True
+    AUTH_USER_REGISTRATION_ROLE = "Viewer"
+    # Enable AUTH_ROLES_SYNC_AT_LOGIN after configuring AUTH_ROLES_MAPPING below.
+
+    # Optional: map LDAP group DNs to Airflow roles after confirming your group DNs.
+    # AUTH_ROLES_MAPPING = {
+    #     "cn=airflow-admins,ou=groups,dc=example,dc=com": ["Admin"],
+    #     "cn=airflow-users,ou=groups,dc=example,dc=com": ["User"],
+    # }
   # apiServerConfig: |
   #   from airflow import configuration as conf
 
