@@ -2458,7 +2458,7 @@ apiServer:
   # webserver_config.py.
   # Airflow 3 UI authentication configuration (FAB Auth Manager).
   # LDAP endpoint and search base below are examples; replace them for your directory.
-apiServerConfig: |
+  apiServerConfig: |
     import os
 
     from flask_appbuilder.const import AUTH_LDAP
