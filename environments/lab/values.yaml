@@ -2465,10 +2465,10 @@ apiServer:
 
     # Enable LDAP authentication for the Airflow UI.
     AUTH_TYPE = AUTH_LDAP
-    AUTH_LDAP_SERVER = "ldap://cp-node1.lab.local:1389"
+    AUTH_LDAP_SERVER = "ldap://10.0.0.140:1389"
     AUTH_LDAP_USE_TLS = False  # Set True only for ldap:// with StartTLS.
     AUTH_LDAP_ALLOW_SELF_SIGNED = False
-    AUTH_LDAP_TLS_DEMAND = True
+    AUTH_LDAP_TLS_DEMAND = False
 
     # LDAP user lookup. For Microsoft Active Directory, use sAMAccountName;
     # for OpenLDAP, uid is commonly used.
