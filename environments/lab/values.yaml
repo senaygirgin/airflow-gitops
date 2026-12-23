@@ -516,7 +516,7 @@ data:
   #   postgresql+psycopg2://user:password@host/db
   resultBackendSecretName: ~
 
-  brokerUrlSecretName: ~
+  brokerUrlSecretName: "airflow-broker-secret"
 
   # If `metadataSecretName` is not specified, pass connection values below
   metadataConnection:
