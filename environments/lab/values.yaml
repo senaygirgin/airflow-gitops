@@ -2480,6 +2480,7 @@ apiServer:
     AUTH_LDAP_EMAIL_FIELD = "mail"
     AUTH_LDAP_GROUP_FIELD = "memberOf"
 
+    # force users to re-auth after 1 day of inactivity (to keep roles in sync)
     PERMANENT_SESSION_LIFETIME = 86400
 
     # Read the service account credentials from the Kubernetes Secret env vars.
@@ -2492,11 +2493,13 @@ apiServer:
     AUTH_USER_REGISTRATION_ROLE = "Viewer"
     # Enable AUTH_ROLES_SYNC_AT_LOGIN after configuring AUTH_ROLES_MAPPING below.
 
+    AUTH_ROLES_SYNC_AT_LOGIN = True
     # Optional: map LDAP group DNs to Airflow roles after confirming your group DNs.
-    # AUTH_ROLES_MAPPING = {
-    #     "cn=airflow-admins,ou=groups,dc=example,dc=com": ["Admin"],
-    #     "cn=airflow-users,ou=groups,dc=example,dc=com": ["User"],
-    # }
+    AUTH_ROLES_MAPPING = {
+        "cn=cpm-airflow-admins,ou=groups,dc=lab,dc=local": ["Admin"],
+        "cn=cpm-airflow-ops,ou=groups,dc=lab,dc=local": ["Op"],
+        "cn=cpm-airflow-viewers,ou=groups,dc=lab,dc=local": ["Viewer"],
+    }
   # apiServerConfig: |
   #   from airflow import configuration as conf
 
