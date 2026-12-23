@@ -197,8 +197,8 @@ oc create secret generic airflow-metadata-secret \
 ```bash
 oc create secret generic airflow-ldap-secret \
   -n airflow \
-  --from-literal=bind-user='cn=ldap-bind-user,dc=lab,dc=local' \
-  --from-literal=bind-password='eD9NNtKC2ImrJPw9gitNHA=='
+  --from-literal=bind-user='<bind_dn>' \
+  --from-literal=bind-password='<bind_pwd>'
 ```
 
 ### 6.5. Create Git Repository Credentials Secret
@@ -274,11 +274,14 @@ environments/dev/values.yaml
 ```
 
 Consider below values;
+- defaultAirflowRepository
 - images.airflow.repository
 - images.airflow.gitSync
 - images.airflow.statsd
 - images.airflow.otelCollector
 - dags.gitSync.repo
+- apiServer.apiServerConfig
+- registry.secretName
 
 Example configuration will be shared separately.
 
@@ -306,113 +309,7 @@ metadata:
   name: argocd-application-controller
   namespace: airflow
 rules:
-  - apiGroups:
-      - ""
-    resources:
-      - pods
-      - pods/exec
-      - services
-      - endpoints
-      - configmaps
-      - secrets
-      - serviceaccounts
-      - persistentvolumeclaims
-      - limitranges
-    verbs:
-      - get
-      - list
-      - watch
-      - create
-      - update
-      - patch
-      - delete
-
-  - apiGroups:
-      - apps
-    resources:
-      - deployments
-      - statefulsets
-      - daemonsets
-      - replicasets
-    verbs:
-      - get
-      - list
-      - watch
-      - create
-      - update
-      - patch
-      - delete
-
-  - apiGroups:
-      - batch
-    resources:
-      - jobs
-      - cronjobs
-    verbs:
-      - get
-      - list
-      - watch
-      - create
-      - update
-      - patch
-      - delete
-
-  - apiGroups:
-      - networking.k8s.io
-    resources:
-      - ingresses
-      - networkpolicies
-    verbs:
-      - get
-      - list
-      - watch
-      - create
-      - update
-      - patch
-      - delete
-
-  - apiGroups:
-      - autoscaling
-    resources:
-      - horizontalpodautoscalers
-    verbs:
-      - get
-      - list
-      - watch
-      - create
-      - update
-      - patch
-      - delete
-
-  - apiGroups:
-      - policy
-    resources:
-      - poddisruptionbudgets
-    verbs:
-      - get
-      - list
-      - watch
-      - create
-      - update
-      - patch
-      - delete
-
-  - apiGroups:
-      - networking.k8s.io
-    resources:
-      - ingresses/status
-    verbs:
-      - get
-      - update
-      - patch
-  - apiGroups:
-      - whereabouts.cni.cncf.io
-    resources:
-      - overlappingrangeipreservations
-    verbs:
-      - get
-      - list
-      - watch
+  # Namespace içerisindeki kaynakları yönetme
   - apiGroups:
       - "*"
     resources:
@@ -421,20 +318,12 @@ rules:
       - get
       - list
       - watch
-  - apiGroups:
-      - rbac.authorization.k8s.io
-    resources:
-      - roles
-      - rolebindings
-    verbs:
-      - get
-      - list
-      - watch
       - create
       - update
       - patch
       - delete
 
+  # Airflow Helm Chart tarafından oluşturulan özel roller
   - apiGroups:
       - rbac.authorization.k8s.io
     resources:
@@ -460,6 +349,7 @@ roleRef:
   kind: Role
   name: argocd-application-controller
 ---
+# OpenShift anyuid SCC için gerekli cluster seviyesinde bind yetkisi
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:

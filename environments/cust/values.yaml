@@ -65,7 +65,7 @@ containerLifecycleHooks: {}
 airflowHome: /opt/airflow
 
 # Default Airflow repository -- overridden by all the specific images below
-defaultAirflowRepository: apache/airflow
+defaultAirflowRepository: <registry.internal.example.com/airflow/apache-airflow>
 
 # Default Airflow tag to deploy
 defaultAirflowTag: "3.4.0"
@@ -2296,7 +2296,18 @@ apiServer:
   allowPodLogReading: true
 
   # Environment variables for the Airflow API server.
-  env: []
+  env:
+    # LDAP bind credentials are read from this Kubernetes Secret.
+    - name: AIRFLOW_LDAP_BIND_USER
+      valueFrom:
+        secretKeyRef:
+          name: airflow-ldap-secret
+          key: bind-user
+    - name: AIRFLOW_LDAP_BIND_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: airflow-ldap-secret
+          key: bind-password
   # Example: To configure FORWARDED_ALLOW_IPS when running behind a reverse proxy:
   # env:
   #   - name: FORWARDED_ALLOW_IPS
@@ -2449,7 +2460,50 @@ apiServer:
   # as a custom webserver_config.py. You can bake a webserver_config.py into
   # your image instead or specify a ConfigMap containing the
   # webserver_config.py.
-  apiServerConfig: ~
+  # Airflow 3 UI authentication configuration (FAB Auth Manager).
+  # LDAP endpoint and search base below are examples; replace them for your directory.
+  apiServerConfig: |
+    import os
+
+    from flask_appbuilder.const import AUTH_LDAP
+
+    # Enable LDAP authentication for the Airflow UI.
+    AUTH_TYPE = AUTH_LDAP
+    AUTH_LDAP_SERVER = "ldap://10.0.0.140:1389"
+    AUTH_LDAP_USE_TLS = False  # Set True only for ldap:// with StartTLS.
+    AUTH_LDAP_ALLOW_SELF_SIGNED = False
+    AUTH_LDAP_TLS_DEMAND = False
+
+    # LDAP user lookup. For Microsoft Active Directory, use sAMAccountName;
+    # for OpenLDAP, uid is commonly used.
+    AUTH_LDAP_SEARCH = "ou=users,dc=lab,dc=local"
+    AUTH_LDAP_SEARCH_FILTER = ""
+    AUTH_LDAP_UID_FIELD = "uid"
+    AUTH_LDAP_FIRSTNAME_FIELD = "givenName"
+    AUTH_LDAP_LASTNAME_FIELD = "sn"
+    AUTH_LDAP_EMAIL_FIELD = "mail"
+    AUTH_LDAP_GROUP_FIELD = "memberOf"
+
+    # force users to re-auth after 1 day of inactivity (to keep roles in sync)
+    PERMANENT_SESSION_LIFETIME = 86400
+
+    # Read the service account credentials from the Kubernetes Secret env vars.
+    AUTH_LDAP_BIND_USER = os.environ["AIRFLOW_LDAP_BIND_USER"]
+    AUTH_LDAP_BIND_PASSWORD = os.environ["AIRFLOW_LDAP_BIND_PASSWORD"]
+
+    # Automatically create the FAB user on first successful LDAP login.
+    # Viewer is the least-privileged standard Airflow UI role.
+    AUTH_USER_REGISTRATION = True
+    AUTH_USER_REGISTRATION_ROLE = "Viewer"
+    # Enable AUTH_ROLES_SYNC_AT_LOGIN after configuring AUTH_ROLES_MAPPING below.
+
+    AUTH_ROLES_SYNC_AT_LOGIN = True
+    # Optional: map LDAP group DNs to Airflow roles after confirming your group DNs.
+    AUTH_ROLES_MAPPING = {
+        "cn=cpm-airflow-admins,ou=groups,dc=lab,dc=local": ["Admin"],
+        "cn=cpm-airflow-ops,ou=groups,dc=lab,dc=local": ["Op"],
+        "cn=cpm-airflow-viewers,ou=groups,dc=lab,dc=local": ["Viewer"],
+    }
   # apiServerConfig: |
   #   from airflow import configuration as conf
 
@@ -4380,7 +4434,7 @@ dags:
 
     # If your repo needs a username/password, you can load them to a k8s secret
     #
-    credentialsSecret: <it-credentials>
+    credentialsSecret: <git-credentials>
     #
     # Secret example:
     #  apiVersion: v1
